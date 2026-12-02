@@ -12,16 +12,16 @@ inductive Star (R : Relation T) : Relation T where
 | trans : ∀ {x y z}, Star R x y → Star R y z → Star R x z
 
 theorem strip : ∀{R : Relation T}, Diamond R → Commutes (Star R) R := by
-  intros R hD
-  intros x y z hStar Rxz
+  intro R hD
+  intro x y z hStar Rxz
 
   induction hStar generalizing z with
-  | rule Rxy => obtain ⟨t, Ryt, Rzt⟩ := hD Rxy Rxz
-                exact ⟨t, Ryt, .rule Rzt⟩
-  | refl => exact ⟨z, Rxz, .refl⟩
-  | @trans x' y' z' Sxy Syz =>
-      rename_i ihx ihy
-      obtain ⟨t, Ryt, SRzt⟩ := ihx Rxz
-      obtain ⟨t₂, Rzt, SRyt⟩ := ihy Ryt
-      have SRzt := Star.trans SRzt SRyt
-      exact ⟨t₂, Rzt, SRzt⟩
+  | rule Rxy =>
+    obtain ⟨t, Ryt, Rzt⟩ := hD Rxy Rxz
+    exact ⟨t, Ryt, .rule Rzt⟩
+  | refl =>
+    exact ⟨z, Rxz, .refl⟩
+  | trans Sxy Syz ihx ihy =>
+    obtain ⟨t, Ryt, SRzt⟩ := ihx Rxz
+    obtain ⟨t₂, Rzt, SRyt⟩ := ihy Ryt
+    exact ⟨t₂, Rzt, .trans SRzt SRyt⟩

@@ -29,6 +29,7 @@ theorem subseq_trans : ∀{A : Type}{xs ys zs : List A}, xs ⊑ ys → ys ⊑ zs
   | subseq_skip hs ih =>
     exact .subseq_skip (ih hxy)
 
+@[grind →]
 theorem subseq_len : ∀{A : Type}{xs ys : List A}, xs ⊑ ys → List.length xs ≤ List.length ys := by
   intro A xs ys hxy
   induction hxy <;> grind
@@ -42,7 +43,7 @@ theorem subseq_antisym : ∀{A : Type}{xs ys : List A}, xs ⊑ ys → ys ⊑ xs 
     | subseq_cons hc =>
       congr
       exact ih hc
-    | subseq_skip hs =>
-      grind [→ subseq_len]
+    | subseq_skip =>
+      grind
   | subseq_skip hs ih =>
-    grind [→ subseq_len]
+    grind

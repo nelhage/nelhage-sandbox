@@ -197,6 +197,7 @@ def main(
     bundle_id: str | None = None,
     bundle_name: str | None = None,
     bundle_platform: str = "unknown",
+    rootdir: str = 'html-multi',
 ):
     if not html_zip.is_file():
         raise ValueError(f"input zip file must exist!")
@@ -212,7 +213,7 @@ def main(
     docdir.parent.mkdir(parents=True)
 
     subprocess.check_call(["unzip", "-q", html_zip, "-d", str(docdir.parent)])
-    (docdir.parent / "html-multi").rename(docdir)
+    (docdir.parent / rootdir).rename(docdir)
 
     rewrite_links(docdir)
 

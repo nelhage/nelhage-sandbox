@@ -86,33 +86,7 @@ theorem adjacent_is_step
    (q = (down p)) ∨
    (q = (left p)) ∨
    (q = (right p))) := by
-  have ⟨x₁, y₁⟩ := p
-  have ⟨x₂, y₂⟩ := q
-  rewrite [up, down, left, right]
-  simp [adjacent, manhattan] at h
-  have hor : ((x₂ - x₁).natAbs = 1) ∨ ((y₂ - y₁).natAbs = 1) := by
-    omega
-  by_cases ((x₂ - x₁).natAbs = 1)
-  . have hyeq : (y₂ = y₁) := by omega
-    have hx   : ((x₂ = x₁ + 1) ∨ (x₂ = x₁ - 1)) := by omega
-    cases hx with
-    | inl =>
-      right
-      right
-      right
-      congr
-    | inr =>
-      right
-      right
-      left
-      congr
-  . have hxeq : (x₂ = x₁) := by omega
-    have hy   : ((y₂ = y₁ + 1) ∨ (y₂ = y₁ - 1)) := by omega
-    cases hy with
-    | inl =>
-      left
-      congr
-    | inr =>
-      right
-      left
-      congr
+  obtain ⟨x₁, y₁⟩ := p
+  obtain ⟨x₂, y₂⟩ := q
+  simp only [adjacent, manhattan, up, down, left, right, Point, Prod.mk.injEq] at h ⊢
+  omega

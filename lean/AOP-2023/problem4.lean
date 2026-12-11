@@ -88,29 +88,14 @@ def OrthoPath'.path_length: OrthoPath' p q -> Nat
 | .move _ pth => (.succ pth.path_length)
 
 def OrthoPath'.from_ortho: OrthoPath p q → OrthoPath' p q
-| @OrthoPath.move_up p' q' u =>
-   OrthoPath'.move (by
-     obtain ⟨x₁, y₁⟩ := p'
-     obtain ⟨x₂, y₂⟩ := q
-     simp [adjacent, up, manhattan]
-     omega) (from_ortho u)
-| @OrthoPath.move_down p' q' u =>
-   OrthoPath'.move (by
-     obtain ⟨x₁, y₁⟩ := p'
-     obtain ⟨x₂, y₂⟩ := q
-     simp [adjacent, down, manhattan]
-     omega) (from_ortho u)
-| @OrthoPath.move_left p' q' u =>
-   OrthoPath'.move (by
-     obtain ⟨x₁, y₁⟩ := p'
-     obtain ⟨x₂, y₂⟩ := q
-     simp [adjacent, left, manhattan]
-     omega) (from_ortho u)
+| @OrthoPath.move_up p' q' u
+| @OrthoPath.move_down p' q' u
+| @OrthoPath.move_left p' q' u
 | @OrthoPath.move_right p' q' u =>
    OrthoPath'.move (by
      obtain ⟨x₁, y₁⟩ := p'
      obtain ⟨x₂, y₂⟩ := q
-     simp [adjacent, right, manhattan]
+     simp [adjacent, up, down, left, right, manhattan]
      omega) (from_ortho u)
 | @OrthoPath.stop p' => @OrthoPath'.stop p'
 

@@ -28,6 +28,12 @@ def path_length : OrthoPath p q → Nat
 def manhattan : Point → Point → Nat
 | (x₁ , y₁), (x₂ , y₂) => Int.natAbs (x₂ - x₁) + Int.natAbs (y₂ - y₁)
 
+theorem manhattan_symm : manhattan p q = manhattan q p := by
+  have ⟨x₁, y₁⟩ := p
+  have ⟨x₂, y₂⟩ := q
+  simp [manhattan]
+  omega
+
 theorem helper_succ : Int.natAbs (a - b) ≤ Nat.succ (Int.natAbs (a - (b + 1))) := by
   have proof := Int.natAbs_add_le (a - (b+1)) 1
   have h : a - (b+1) + 1 = a-b := by
@@ -61,3 +67,52 @@ theorem goal : ∀(path : OrthoPath p q), manhattan p q ≤ path_length path := 
     obtain ⟨x₂, y₂⟩ := q
     simp only [up, down, left, right, manhattan, path_length] at ih ⊢
     omega
+
+def adjacent (p q : Point) : Prop := manhattan p q = 1
+
+inductive OrthoPath' : Point → Point → Type where
+| move    : adjacent r p → OrthoPath' p q → OrthoPath' r q
+| stop    : OrthoPath' p p
+
+theorem adjacent_symm (p q : Point): (adjacent p q) ↔ (adjacent q p) := by
+  apply Iff.intro
+  all_goals
+    rewrite [adjacent, manhattan_symm]
+    exact id
+
+theorem adjacent_is_step
+  (p q : Point) (h : adjacent p q) :
+  ((q = (up p)) ∨
+   (q = (down p)) ∨
+   (q = (left p)) ∨
+   (q = (right p))) := by
+  have ⟨x₁, y₁⟩ := p
+  have ⟨x₂, y₂⟩ := q
+  rewrite [up, down, left, right]
+  simp [adjacent, manhattan] at h
+  have hor : ((x₂ - x₁).natAbs = 1) ∨ ((y₂ - y₁).natAbs = 1) := by
+    omega
+  by_cases ((x₂ - x₁).natAbs = 1)
+  . have hyeq : (y₂ = y₁) := by omega
+    have hx   : ((x₂ = x₁ + 1) ∨ (x₂ = x₁ - 1)) := by omega
+    cases hx with
+    | inl =>
+      right
+      right
+      right
+      congr
+    | inr =>
+      right
+      right
+      left
+      congr
+  . have hxeq : (x₂ = x₁) := by omega
+    have hy   : ((y₂ = y₁ + 1) ∨ (y₂ = y₁ - 1)) := by omega
+    cases hy with
+    | inl =>
+      left
+      congr
+    | inr =>
+      right
+      left
+      congr

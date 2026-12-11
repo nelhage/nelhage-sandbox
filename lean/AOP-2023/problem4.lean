@@ -34,6 +34,15 @@ theorem manhattan_symm : manhattan p q = manhattan q p := by
   simp [manhattan]
   omega
 
+theorem manhattan_triangle
+  (a b c : Point) :
+  manhattan a c ≤ manhattan a b + manhattan b c := by
+  have ⟨x₁, y₁⟩ := a
+  have ⟨x₂, y₂⟩ := b
+  have ⟨x₃, y₃⟩ := c
+  simp [manhattan]
+  omega
+
 theorem helper_succ : Int.natAbs (a - b) ≤ Nat.succ (Int.natAbs (a - (b + 1))) := by
   have proof := Int.natAbs_add_le (a - (b+1)) 1
   have h : a - (b+1) + 1 = a-b := by
@@ -74,6 +83,45 @@ inductive OrthoPath' : Point → Point → Type where
 | move    : adjacent r p → OrthoPath' p q → OrthoPath' r q
 | stop    : OrthoPath' p p
 
+def OrthoPath'.path_length: OrthoPath' p q -> Nat
+| .stop => 0
+| .move _ pth => (.succ pth.path_length)
+
+def OrthoPath'.from_ortho: OrthoPath p q → OrthoPath' p q
+| @OrthoPath.move_up p' q' u =>
+   OrthoPath'.move (by
+     obtain ⟨x₁, y₁⟩ := p'
+     obtain ⟨x₂, y₂⟩ := q
+     simp [adjacent, up, manhattan]
+     omega) (from_ortho u)
+| @OrthoPath.move_down p' q' u =>
+   OrthoPath'.move (by
+     obtain ⟨x₁, y₁⟩ := p'
+     obtain ⟨x₂, y₂⟩ := q
+     simp [adjacent, down, manhattan]
+     omega) (from_ortho u)
+| @OrthoPath.move_left p' q' u =>
+   OrthoPath'.move (by
+     obtain ⟨x₁, y₁⟩ := p'
+     obtain ⟨x₂, y₂⟩ := q
+     simp [adjacent, left, manhattan]
+     omega) (from_ortho u)
+| @OrthoPath.move_right p' q' u =>
+   OrthoPath'.move (by
+     obtain ⟨x₁, y₁⟩ := p'
+     obtain ⟨x₂, y₂⟩ := q
+     simp [adjacent, right, manhattan]
+     omega) (from_ortho u)
+| @OrthoPath.stop p' => @OrthoPath'.stop p'
+
+theorem from_ortho_path_length
+  (pth : OrthoPath p q) :
+  (path_length pth) = (OrthoPath'.from_ortho pth).path_length := by
+  induction pth
+  all_goals
+    simp [path_length, OrthoPath'.from_ortho, OrthoPath'.path_length]
+    try assumption
+
 theorem adjacent_symm (p q : Point): (adjacent p q) ↔ (adjacent q p) := by
   apply Iff.intro
   all_goals
@@ -90,3 +138,23 @@ theorem adjacent_is_step
   obtain ⟨x₂, y₂⟩ := q
   simp only [adjacent, manhattan, up, down, left, right, Point, Prod.mk.injEq] at h ⊢
   omega
+
+theorem goal' : ∀(path : OrthoPath' p q), manhattan p q ≤ path.path_length := by
+  intro path
+  induction path with
+  | stop =>
+    simp [manhattan, OrthoPath'.path_length]
+    grind
+  | @move p q r hadj prev ih =>
+    rewrite [OrthoPath'.path_length]
+    rewrite [adjacent] at hadj
+    have := @manhattan_triangle p q r
+    grind
+
+theorem goal_alt : ∀(path : OrthoPath p q), manhattan p q ≤ path_length path := by
+  intro path
+  let path' := (OrthoPath'.from_ortho path)
+  suffices manhattan p q ≤ path'.path_length by
+    rewrite [from_ortho_path_length]
+    assumption
+  exact (goal' path')

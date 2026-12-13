@@ -35,6 +35,21 @@ theorem goal: M s → L s := by
     rewrite [List.append_nil] at x
     exact x
 
+theorem goal': (m : M s) → L s
+  | .empty => ListOf.empty
+  | M.juxt hml hmr =>
+    (goal' hml).append (goal' hmr)
+  | .nest hm =>
+    let x := (ListOf.cons (N.nest (goal' hm)) ListOf.empty)
+    by rewrite [List.append_nil] at x
+       exact x
+
 -- Lean's support for mutual induction is terrible!
 -- Serious bonus points for anyone who can prove this one:
--- theorem goal : L s → M s := by sorry
+theorem goalBwd : L s → M s
+  | .empty => M.empty
+  | ListOf.cons l r =>
+    match l with
+    | .nest a =>
+       M.juxt (M.nest (goalBwd a)) (goalBwd r)
+  termination_by s.length

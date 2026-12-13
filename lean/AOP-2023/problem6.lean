@@ -44,3 +44,6 @@ theorem compile_correct : execute (compile e) stk = [ eval e ] ++ stk := by
   | Plus x y ix iy
   | Times x y ix iy =>
     simp [compile, eval, execute_append, ix, iy, execute, instr_semantics]
+
+theorem goal : execute (compile e) [] = [ eval e ] ++ [] :=
+  compile_correct

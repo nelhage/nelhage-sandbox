@@ -20,18 +20,12 @@ noncomputable def race (p : T × T) : T × T := hare (hare (tortoise p))
 
 theorem repeat_transpose {x : T} :
   Nat.repeat f n (f x) = f (Nat.repeat f n x) := by
-  induction n with
-  | zero   => simp [Nat.repeat]
-  | succ m ih =>
-    simp [Nat.repeat]
-    congr
+  induction n <;> simp [Nat.repeat]
+  congr
 
 theorem repeat_succ {x : T} :
   (Nat.repeat f n.succ x) = f (Nat.repeat f n x) := by
-  induction n with
-  | zero   => simp [Nat.repeat]
-  | succ m ih =>
-    congr
+  induction n <;> simp [Nat.repeat]
 
 theorem repeat_race :
   Nat.repeat race n (x, y) = (Nat.repeat f n x, Nat.repeat f n (Nat.repeat f n y)) := by

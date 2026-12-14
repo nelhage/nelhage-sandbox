@@ -48,17 +48,17 @@ theorem repeat_race :
 
 theorem repeat_is_run (n : Nat) c : Run (c, Nat.repeat f n c) n :=
   let rec go (m : Nat) (h: m ≤ n) : Run (Nat.repeat f (n - m) c, Nat.repeat f n c) m :=
-  match m with
-  | 0   => @Run.empty (Nat.repeat f n c)
-  | k+1 => by have pred := go k (by omega)
-              have h :
-                (Nat.repeat f (n - k) c, Nat.repeat f n c) =
-                tortoise (Nat.repeat f (n - (k + 1)) c, Nat.repeat f n c) := by
-                simp [tortoise]
-                rewrite [← repeat_succ]
-                grind
-              rewrite [h] at pred
-              exact pred.step
+    match m with
+    | 0   => @Run.empty (Nat.repeat f n c)
+    | k+1 => by have pred := go k (by omega)
+                have h :
+                  (Nat.repeat f (n - k) c, Nat.repeat f n c) =
+                  tortoise (Nat.repeat f (n - (k + 1)) c, Nat.repeat f n c) := by
+                  simp [tortoise]
+                  rewrite [← repeat_succ]
+                  grind
+                rewrite [h] at pred
+                exact pred.step
 
   by have x := go n (by omega)
      simp [Nat.repeat] at x

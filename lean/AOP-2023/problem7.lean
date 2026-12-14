@@ -41,14 +41,11 @@ theorem repeat_race :
   | succ m ih =>
     simp [Nat.repeat, race]
     rewrite [ih]
-    constructor
-    . simp
-    . simp
-      rewrite [← repeat_succ]
-      congr 1
-      conv =>
-        rhs
-        rewrite [repeat_transpose, ← repeat_succ]
+    constructor <;> simp
+    congr 1
+    conv =>
+      rhs
+      rewrite [repeat_transpose]
 
 theorem repeat_is_run (n : Nat) c : Run (c, Nat.repeat f n c) n :=
   let rec go (m : Nat) (h: m ≤ n) : Run (Nat.repeat f (n - m) c, Nat.repeat f n c) m :=

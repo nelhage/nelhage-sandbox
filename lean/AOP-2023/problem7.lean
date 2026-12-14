@@ -19,10 +19,11 @@ def Loop (n : Nat) : Prop := ∃ c : T, Run (c , c) n
 noncomputable def race (p : T × T) : T × T := hare (hare (tortoise p))
 
 theorem repeat_transpose {x : T} :
-  f (Nat.repeat f n (f x)) = f (f (Nat.repeat f n x)) := by
+  Nat.repeat f n (f x) = f (Nat.repeat f n x) := by
   induction n with
   | zero   => simp [Nat.repeat]
   | succ m ih =>
+    simp [Nat.repeat]
     congr
 
 theorem repeat_succ {x : T} :
@@ -43,8 +44,11 @@ theorem repeat_race :
     constructor
     . simp
     . simp
-      rewrite [← repeat_transpose]
-      congr
+      rewrite [← repeat_succ]
+      congr 1
+      conv =>
+        rhs
+        rewrite [repeat_transpose, ← repeat_succ]
 
 theorem repeat_is_run (n : Nat) c : Run (c, Nat.repeat f n c) n :=
   let rec go (m : Nat) (h: m ≤ n) : Run (Nat.repeat f (n - m) c, Nat.repeat f n c) m :=

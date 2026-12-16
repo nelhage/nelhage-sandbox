@@ -142,7 +142,7 @@ theorem futureIsNotNow : (∀ A, Proof (◇ A ⇒ A)) → False := by
   intro a
   have prf := a 𝕡
   have sound := (soundness ℳ' prf) four_pm
-  simp only [sat] at sound
+
   have hfive : IsTrue (ℳ'.truth_p five_pm) := by
     cbv
     exact IsTrue.yes

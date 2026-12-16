@@ -95,7 +95,7 @@
 
           lean = withPackages [ pkgs.elan ] baseEnv;
 
-          verso2docset = pythonEnv;
+          lean2docset = pythonEnv;
           regexle = pythonEnv;
           mnist-subliminal = pythonEnv;
 

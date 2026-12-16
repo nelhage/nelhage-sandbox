@@ -34,6 +34,14 @@ theorem halt_and_loop_false (e : Nat) : Halts e → Loops e → False := by
   have := hl x
   contradiction
 
+theorem loop_is_loops : eval e e = Comp.loop -> Loops e := by
+  intro heq
+  intro x
+  rewrite [heq]
+  intro
+  contradiction
+
+
 -- 2. Show that all functions either halt or loop
 theorem halt_or_loop (e : Nat) : Halts e ∨ Loops e := by
   let ev := eval e e
@@ -44,11 +52,7 @@ theorem halt_or_loop (e : Nat) : Halts e ∨ Loops e := by
     exact ⟨a, he⟩
   | loop =>
     right
-    intro x
-    subst ev
-    rewrite [he]
-    intro
-    contradiction
+    exact loop_is_loops he
 
 -- 3. Show that there is no `e` that enumerates `Loops`
 theorem turing (e : Nat) : ¬ Enumerates e Loops := by
@@ -64,12 +68,7 @@ theorem turing (e : Nat) : ¬ Enumerates e Loops := by
     have hl : Loops e := fwd ⟨a, hev⟩
     exact halt_and_loop_false e hh hl
   | loop =>
-    have hl : Loops e := by
-      intro x
-      subst eve
-      rewrite [hev]
-      intro
-      contradiction
+    have hl : Loops e := loop_is_loops hev
     have hd : Dom e e := bwd hl
     have ⟨x, hdef⟩ := hd
     have hh : Halts e := ⟨x, hdef⟩

@@ -58,11 +58,6 @@ theorem turing (e : Nat) : ¬ Enumerates e Loops := by
   obtain fwd := iff.1
   obtain bwd := iff.2
   let eve := (eval e e)
-  -- by_cases hh : (Halts e)
-  -- . have ⟨a, heq⟩ := hh
-  --   have hl : Loops e := fwd ⟨a, heq⟩
-  --   exact halt_and_loop_false e hh hl
-  -- .
   cases hev : eve with
   | halt a =>
     have hh : Halts e := ⟨a, hev⟩

@@ -1,4 +1,4 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
+-- import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 /--
 Show that alternating sums of sublists over all sublists
@@ -23,7 +23,12 @@ theorem sum_map_neg {α : Type} (f : α → Int) (l : List α) :
     (l.map (fun i => -f i)).sum = -(l.map f).sum := by
   induction l <;> simp_all
   rw [Int.add_comm]
+  grind
 
+theorem sum_map_add {T: Type} {l : List T} {f g: T → Int} :
+  (List.map (fun (i : T) => f i + g i) l).sum = (List.map f l).sum + (List.map g l).sum := by
+  induction l <;> simp_all
+  grind
 
 -- len(subsets) = 2^|xs|
 theorem subs_length {α : Type} (xs : List α) :
@@ -56,7 +61,9 @@ theorem altSum_subs (x : Int) (xs : List Int) :
       funext
       simp [altSum]
     rewrite [h]
-    simp only [Int.sub_eq_add_neg, List.sum_map_add]
+    simp only [Int.sub_eq_add_neg]
+    simp [sum_map_add, List.map_const']
     simp [subs_length]
     rewrite [sum_map_neg, ih x']
     simp [Int.mul_comm]
+    omega

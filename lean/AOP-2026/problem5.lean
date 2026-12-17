@@ -58,9 +58,8 @@ theorem halt_or_loop (e : Nat) : Halts e ∨ Loops e := by
 theorem turing (e : Nat) : ¬ Enumerates e Loops := by
   intro he
   unfold Enumerates at he
-  obtain ⟨fwd, bwd⟩ := (he e)
-  let eve := (eval e e)
-  cases hev : eve with
+  obtain ⟨fwd, bwd⟩ := he e
+  cases hev : eval e e with
   | halt a =>
     have hh : Halts e := ⟨a, hev⟩
     have hl : Loops e := fwd ⟨a, hev⟩

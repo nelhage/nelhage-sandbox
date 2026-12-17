@@ -41,6 +41,7 @@ theorem bind_cong {A B} (m : Mn.M A) {k k' : A → Mn.M B}
         congrArg (Mn.bind m) (funext p)
 
 -- Showing that monad functors are endofunctors (given to you)
+@[implicit_reducible]
 def T : Functor₁ where
   fob       := Mn.M
   fmap      := fun f m => Mn.bind m (fun x => Mn.ret (f x))
@@ -49,23 +50,34 @@ def T : Functor₁ where
       (bind_cong Mn m fun x => (Mn.left_id (f x) (fun y => Mn.ret (g y))).symm).trans
       (Mn.bind_assoc m _ _).symm
 
+
+set_option linter.tacticCheckInstances true
+
 -- Monads are monoids of endofunctors
 def monoid : Monoid₁ where
   T := MonadIsMonoid.T Mn
 
-  μ := sorry
-  
-  η := sorry
+  μ := fun x => Mn.bind x id
 
-  μ_nat := sorry
+  η := Mn.ret
 
-  η_nat := sorry
+  μ_nat := by intro A B f x
+              simp only [T, Mn.bind_assoc]
+              congr
+              funext x
+              simp only [Mn.left_id, id]
 
-  assoc := sorry
+  η_nat := by intro A B f a
+              simp only [T, Mn.left_id]
 
-  left_unit := sorry
+  assoc := by intro A x
+              simp only [T, Mn.bind_assoc, Mn.left_id, id]
 
-  right_unit := sorry
+  left_unit := by intro A x
+                  simp only [Mn.left_id, id]
+
+  right_unit := by intro A x
+                   simp only [T, Mn.bind_assoc, Mn.left_id, id, Mn.right_id]
 
 end MonadIsMonoid
 
@@ -77,12 +89,24 @@ def monad : Monad₁ where
   M    := Mo.T.fob
   ret  := Mo.η
 
-  bind := sorry
+  bind := fun m x => Mo.μ (Mo.T.fmap x m)
 
-  left_id := sorry
+  left_id := by intro A B a k
+                simp only [Mo.η_nat, Mo.left_unit]
 
-  right_id := sorry
+  right_id := Mo.right_unit
 
-  bind_assoc := sorry
+  bind_assoc := by intro A B C m k h
+                   rewrite [← Mo.μ_nat]
+                   conv => rhs
+                           arg 2
+                           arg 2
+                           intro
+                           -- rewrite [← (@Function.comp_apply _ _ _ (fun x => Mo.μ (Mo.T.fmap h x)))]
+                           rewrite [← (@Function.comp_apply _ _ _ Mo.μ)]
+                           rewrite [← (@Function.comp_apply _ _ _ (Mo.μ ∘ Mo.T.fmap h))]
+                   simp [Mo.T.fmap_comp]
+                   rewrite [← Mo.assoc]
+                   congr
 
 end MonoidIsMonad
